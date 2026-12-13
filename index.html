@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FisioEntreno" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>FisioEntreno - Menú y Conteos Separados</title>
+  <style>
+    :root {
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-light: #ccfbf1;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-light: #dbeafe;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --indigo-light: #e0e7ff;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 56px;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--indigo), var(--teal-dark));
+      color: #ffffff;
+      padding: 16px 16px 12px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      opacity: 0.92;
+    }
+
+    .btn-export {
+      background-color: #ffffff;
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+
+    .horizontal-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .horizontal-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-btn {
+      flex: 1 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn.active.general {
+      background: #ffffff;
+      color: var(--indigo-dark);
+      border-color: #ffffff;
+    }
+
+    .nav-btn.active.fisio {
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      border-color: var(--teal-light);
+    }
+
+    .nav-btn.active.entreno {
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      border-color: var(--blue-light);
+    }
+
+    .nav-count {
+      background: rgba(15, 23, 42, 0.18);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .nav-btn.active .nav-count {
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 20px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    .section-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-box.general-box {
+      border-top: 5px solid var(--indigo);
+    }
+
+    .section-box.fisio-box {
+      border-top: 5px solid var(--teal);
+    }
+
+    .section-box.entreno-box {
+      border-top: 5px solid var(--blue);
+    }
+
+    .section-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-group h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .pill.general {
+      background: var(--indigo-light);
+      color: var(--indigo-dark);
+    }
+
+    .pill.fisio {
+      background: var(--teal-light);
+      color: var(--teal-dark);
+    }
+
+    .pill.entreno {
+      background: var(--blue-light);
+      color: var(--blue-dark);
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-add-fisio {
+      background: var(--teal);
+      color: #ffffff;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+    }
+
+    .btn-add-entreno {
+      background: var(--blue);
+      color: #ffffff;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+    }
+
+    .btn-sub {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+    }
+
+    .btn-outline {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .card-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .badge.complete {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .counter-display {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .count-num {
+      font-size: 2.35rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .goal-num {
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .breakdown-text {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.general { background: var(--indigo); }
+    .progress-fill.fisio { background: var(--teal); }
+    .progress-fill.entreno { background: var(--blue); }
+    .progress-fill.complete { background: var(--success); }
+
+    .goal-control {
+      background: #ffffff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .goal-control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stepper button {
+      width: 26px;
+      height: 26px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.95rem;
+      border-radius: 6px;
+    }
+
+    .stepper input {
+      width: 54px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .range-general { accent-color: var(--indigo); }
+    .range-fisio { accent-color: var(--teal); }
+    .range-entreno { accent-color: var(--blue); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field input, .field select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .btn-submit-fisio {
+      background: var(--teal);
+      color: #ffffff;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+    }
+
+    .btn-submit-entreno {
+      background: var(--blue);
+      color: #ffffff;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+    }
+
+    .history-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .tab.active {
+      background: var(--indigo);
+      color: #ffffff;
+      border-color: var(--indigo);
+    }
+
+    .session-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .session-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .tag-category {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    .tag-fisio {
+      background: var(--teal-light);
+      color: var(--teal-dark);
+    }
+
+    .tag-entreno {
+      background: var(--blue-light);
+      color: var(--blue-dark);
+    }
+
+    .session-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 22px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <h1>FisioEntreno</h1>
+          <p id="current-date-label">Menú por apartados y conteos separados</p>
+        </div>
+        <button class="btn-export" onclick="exportSummary()">Exportar Resumen</button>
+      </div>
+
+      <!-- MENÚ HORIZONTAL -->
+      <nav class="horizontal-nav" aria-label="Secciones principales">
+        <button class="nav-btn general active" id="nav-general" onclick="switchTab('general')">
+          <span>Suma General</span>
+          <span class="nav-count" id="nav-count-general">0</span>
+        </button>
+        <button class="nav-btn fisio" id="nav-fisio" onclick="switchTab('fisio')">
+          <span>Fisioterapia</span>
+          <span class="nav-count" id="nav-count-fisio">0</span>
+        </button>
+        <button class="nav-btn entreno" id="nav-entreno" onclick="switchTab('entreno')">
+          <span>Entrenamientos</span>
+          <span class="nav-count" id="nav-count-entreno">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- VISTA 1: SUMA GENERAL -->
+    <div class="view-panel active" id="view-general">
+      <section class="section-box general-box">
+        <div class="section-top">
+          <div class="section-title-group">
+            <h2>Suma General (Fisioterapia + Entrenamientos)</h2>
+            <span class="pill general">Conteo combinado</span>
+          </div>
+          <div class="action-bar">
+            <button class="btn-outline" onclick="autoGeneralGoals()">Igualar meta general a suma (Fisio + Entreno)</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="metric-card">
+            <div>
+              <div class="card-header">
+                <span class="card-label">Total Hoy</span>
+                <span class="badge" id="badge-gen-daily">0%</span>
+              </div>
+              <div class="counter-display">
+                <span class="count-num" id="count-gen-daily">0</span>
+                <span class="goal-num">/ <span id="goal-label-gen-daily">9</span></span>
+              </div>
+              <div class="breakdown-text" id="breakdown-gen-daily">Fisio: 0 · Entreno: 0</div>
+              <div class="progress-track">
+                <div class="progress-fill general" id="bar-gen-daily" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="goal-control">
+              <div class="goal-control-top">
+                <span>Meta general diaria</span>
+                <div class="stepper">
+                  <button onclick="stepGoal('general', 'daily', -1)">−</button>
+                  <input type="number" id="input-general-daily" min="1" max="100" value="9" onchange="updateGoal('general', 'daily', this.value)" />
+                  <button onclick="stepGoal('general', 'daily', 1)">+</button>
+                </div>
+              </div>
+              <input type="range" class="range-general" id="range-general-daily" min="1" max="40" value="9" oninput="updateGoal('general', 'daily', this.value)" />
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div>
+              <div class="card-header">
+                <span class="card-label">Total Semana</span>
+                <span class="badge" id="badge-gen-weekly">0%</span>
+              </div>
+              <div class="counter-display">
+                <span class="count-num" id="count-gen-weekly">0</span>
+                <span class="goal-num">/ <span id="goal-label-gen-weekly">44</span></span>
+              </div>
+              <div class="breakdown-text" id="breakdown-gen-weekly">Fisio: 0 · Entreno: 0</div>
+              <div class="progress-track">
+                <div class="progress-fill general" id="bar-gen-weekly" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="goal-control">
+              <div class="goal-control-top">
+                <span>Meta general semanal</span>
+                <div class="stepper">
+                  <button onclick="stepGoal('general', 'weekly', -1)">−</button>
+                  <input type="number" id="input-general-weekly" min="1" max="500" value="44" onchange="updateGoal('general', 'weekly', this.value)" />
+                  <button onclick="stepGoal('general', 'weekly', 1)">+</button>
+                </div>
+              </div>
+              <input type="range" class="range-general" id="range-general-weekly" min="1" max="180" value="44" oninput="updateGoal('general', 'weekly', this.value)" />
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div>
+              <div class="card-header">
+                <span class="card-label">Total Mes</span>
+                <span class="badge" id="badge-gen-monthly">0%</span>
+              </div>
+              <div class="counter-display">
+                <span class="count-num" id="count-gen-monthly">0</span>
+                <span class="goal-num">/ <span id="goal-label-gen-monthly">176</span></span>
+              </div>
+              <div class="breakdown-text" id="breakdown-gen-monthly">Fisio: 0 · Entreno: 0</div>
+              <div class="progress-track">
+                <div class="progress-fill general" id="bar-gen-monthly" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="goal-control">
+              <div class="goal-control-top">
+                <span>Meta general mensual</span>
+                <div class="stepper">
+                  <button onclick="stepGoal('general', 'monthly', -5)">−</button>
+                  <input type="number" id="input-general-monthly" min="1" max="1500" value="176" onchange="updateGoal('general', 'monthly', this.value)" />
+                  <button onclick="stepGoal('general', 'monthly', 5)">+</button>
+                </div>
+              </div>
+              <input type="range" class="range-general" id="range-general-monthly" min="5" max="600" step="5" value="176" oninput="updateGoal('general', 'monthly', this.value)" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VISTA 2: FISIOTERAPIA (CONTEO Y REGISTRO SEPARADO) -->
+    <div class="view-panel" id="view-fisio">
+      <section class="section-box fisio-box">
+        <div class="section-top">
+          <div class="section-title-group">
+            <h2>Conteo de Fisioterapia</h2>
+            <span class="pill fisio">Sesiones clínicas</span>
+          </div>
+          <div class="action-bar">
+            <button class="btn-add-fisio" onclick="quickAdd('fisio')">+1 Sesión Hoy</button>
+            <button class="btn-sub" id="sub-fisio" onclick="quickSub('fisio')">−1 Sesión Hoy</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="metric-card">
+            <div>
+              <div class="card-header">
+                <span class="card-label">Fisio Hoy</span>
+                <span class="badge" id="badge-fisio-daily">0%</span>
+              </div>
+              <div class="counter-display">
+                <span class="count-num" id="count-fisio-daily">0</span>
+                <span class="goal-num">/ <span id="goal-label-fisio-daily">8</span></span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill fisio" id="bar-fisio-daily" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="goal-control">
+              <div class="goal-control-top">
+                <span>Objetivo diario</span>
+                <div class="stepper">
+                  <button onclick="stepGoal('fisio', 'daily', -1)">−</button>
+                  <input type="number" id="input-fisio-daily" min="1" max="50" value="8" onchange="updateGoal('fisio', 'daily', this.value)" />
+                  <button onclick="stepGoal('fisio', 'daily', 1)">+</button>
+                </div>
+              </div>
+              <input type="range" class="range-fisio" id="range-fisio-daily" min="1" max="30" value="8" oninput="updateGoal('fisio', 'daily', this.value)" />
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div>
+              <div class="card-header">
+                <span class="card-label">Fisio Semana</span>
+                <span class="badge" id="badge-fisio-weekly">0%</span>
+              </div>
+              <div class="counter-display">
+                <span class="count-num" id="count-fisio-weekly">0</span>
+                <span class="goal-num">/ <span id="goal-label-fisio-weekly">40</span></span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill fisio" id="bar-fisio-weekly" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="goal-control">
+              <div class="goal-control-top">
+                <span>Objetivo semanal</span>
+                <div class="stepper">
+                  <button onclick="stepGoal('fisio', 'weekly', -1)">−</button>
+                  <input type="number" id="input-fisio-weekly" min="1" max="300" value="40" onchange="updateGoal('fisio', 'weekly', this.value)" />
+                  <button onclick="stepGoal('fisio', 'weekly', 1)">+</button>
+                </div>
+              </div>
+              <input type="range" class="range-fisio" id="range-fisio-weekly" min="1" max="150" value="40" oninput="updateGoal('fisio', 'weekly', this.value)" />
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div>
+              <div class="card-header">
+                <span class="card-label">Fisio Mes</span>
+                <span class="badge" id="badge-fisio-monthly">0%</span>
+              </div>
+              <div class="counter-display">
+                <span class="count-num" id="count-fisio-monthly">0</span>
+                <span class="goal-num">/ <span id="goal-label-fisio-monthly">160</span></span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill fisio" id="bar-fisio-monthly" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="goal-control">
+              <div class="goal-control-top">
+                <span>Objetivo mensual</span>
+                <div class="stepper">
+                  <button onclick="stepGoal('fisio', 'monthly', -5)">−</button>
+                  <input type="number" id="input-fisio-monthly" min="1" max="1000" value="160" onchange="updateGoal('fisio', 'monthly', this.value)" />
+                  <button onclick="stepGoal('fisio', 'monthly', 5)">+</button>
+                </div>
+              </div>
+              <input type="range" class="range-fisio" id="range-fisio-monthly" min="5" max="500" step="5" value="160" oninput="updateGoal('fisio', 'monthly', this.value)" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Registro separado de Fisioterapia -->
+      <section class="section-box fisio-box">
+        <h2 style="font-size: 1.1rem; margin-bottom: 14px;">Registrar Sesión de Fisioterapia</h2>
+        <form class="form-grid" onsubmit="addCategorySession('fisio', event)">
+          <div class="field">
+            <label for="fisio-type">Tratamiento / Área</label>
+            <select id="fisio-type">
+              <option value="Terapia Manual">Terapia Manual</option>
+              <option value="Rehabilitación Funcional">Rehabilitación Funcional</option>
+              <option value="Fisioterapia Deportiva">Fisioterapia Deportiva</option>
+              <option value="Electroterapia / Punción">Electroterapia / Punción</option>
+              <option value="Ejercicio Terapéutico">Ejercicio Terapéutico</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fisio-date">Fecha</label>
+            <input type="date" id="fisio-date" required />
+          </div>
+          <div class="field">
+            <label for="fisio-note">Nota / Paciente (opcional)</label>
+            <input type="text" id="fisio-note" placeholder="Ej. Hombro o lumbar" />
+          </div>
+          <button type="submit" class="btn-submit-fisio">Registrar Fisioterapia</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- VISTA 3: ENTRENAMIENTOS (CONTEO Y REGISTRO SEPARADO) -->
+    <div class="view-panel" id="view-entreno">
+      <section class="section-box entreno-box">
+        <div class="section-top">
+          <div class="section-title-group">
+            <h2>Conteo de Entrenamientos</h2>
+            <span class="pill entreno">Sesiones físicas</span>
+          </div>
+          <div class="action-bar">
+            <button class="btn-add-entreno" onclick="quickAdd('entreno')">+1 Entreno Hoy</button>
+            <button class="btn-sub" id="sub-entreno" onclick="quickSub('entreno')">−1 Entreno Hoy</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="metric-card">
+            <div>
+              <div class="card-header">
+                <span class="card-label">Entrenos Hoy</span>
+                <span class="badge" id="badge-entreno-daily">0%</span>
+              </div>
+              <div class="counter-display">
+                <span class="count-num" id="count-entreno-daily">0</span>
+                <span class="goal-num">/ <span id="goal-label-entreno-daily">1</span></span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill entreno" id="bar-entreno-daily" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="goal-control">
+              <div class="goal-control-top">
+                <span>Objetivo diario</span>
+                <div class="stepper">
+                  <button onclick="stepGoal('entreno', 'daily', -1)">−</button>
+                  <input type="number" id="input-entreno-daily" min="1" max="20" value="1" onchange="updateGoal('entreno', 'daily', this.value)" />
+                  <button onclick="stepGoal('entreno', 'daily', 1)">+</button>
+                </div>
+              </div>
+              <input type="range" class="range-entreno" id="range-entreno-daily" min="1" max="10" value="1" oninput="updateGoal('entreno', 'daily', this.value)" />
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div>
+              <div class="card-header">
+                <span class="card-label">Entrenos Semana</span>
+                <span class="badge" id="badge-entreno-weekly">0%</span>
+              </div>
+              <div class="counter-display">
+                <span class="count-num" id="count-entreno-weekly">0</span>
+                <span class="goal-num">/ <span id="goal-label-entreno-weekly">4</span></span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill entreno" id="bar-entreno-weekly" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="goal-control">
+              <div class="goal-control-top">
+                <span>Objetivo semanal</span>
+                <div class="stepper">
+                  <button onclick="stepGoal('entreno', 'weekly', -1)">−</button>
+                  <input type="number" id="input-entreno-weekly" min="1" max="100" value="4" onchange="updateGoal('entreno', 'weekly', this.value)" />
+                  <button onclick="stepGoal('entreno', 'weekly', 1)">+</button>
+                </div>
+              </div>
+              <input type="range" class="range-entreno" id="range-entreno-weekly" min="1" max="30" value="4" oninput="updateGoal('entreno', 'weekly', this.value)" />
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div>
+              <div class="card-header">
+                <span class="card-label">Entrenos Mes</span>
+                <span class="badge" id="badge-entreno-monthly">0%</span>
+              </div>
+              <div class="counter-display">
+                <span class="count-num" id="count-entreno-monthly">0</span>
+                <span class="goal-num">/ <span id="goal-label-entreno-monthly">16</span></span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill entreno" id="bar-entreno-monthly" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="goal-control">
+              <div class="goal-control-top">
+                <span>Objetivo mensual</span>
+                <div class="stepper">
+                  <button onclick="stepGoal('entreno', 'monthly', -1)">−</button>
+                  <input type="number" id="input-entreno-monthly" min="1" max="300" value="16" onchange="updateGoal('entreno', 'monthly', this.value)" />
+                  <button onclick="stepGoal('entreno', 'monthly', 1)">+</button>
+                </div>
+              </div>
+              <input type="range" class="range-entreno" id="range-entreno-monthly" min="1" max="100" value="16" oninput="updateGoal('entreno', 'monthly', this.value)" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Registro separado de Entrenamientos -->
+      <section class="section-box entreno-box">
+        <h2 style="font-size: 1.1rem; margin-bottom: 14px;">Registrar Entrenamiento</h2>
+        <form class="form-grid" onsubmit="addCategorySession('entreno', event)">
+          <div class="field">
+            <label for="entreno-type">Tipo de Entrenamiento</label>
+            <select id="entreno-type">
+              <option value="Fuerza / Pesas">Fuerza / Pesas</option>
+              <option value="Cardio / Running">Cardio / Running</option>
+              <option value="Funcional / HIIT">Funcional / HIIT</option>
+              <option value="Movilidad / Core">Movilidad / Core</option>
+              <option value="Deporte / Partido">Deporte / Partido</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="entreno-date">Fecha</label>
+            <input type="date" id="entreno-date" required />
+          </div>
+          <div class="field">
+            <label for="entreno-note">Rutina / Nota (opcional)</label>
+            <input type="text" id="entreno-note" placeholder="Ej. Tren superior o 45 min" />
+          </div>
+          <button type="submit" class="btn-submit-entreno">Registrar Entreno</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- HISTORIAL -->
+    <section class="section-box">
+      <div class="history-header">
+        <h2 style="font-size: 1.1rem;">Historial de Registros</h2>
+        <div class="tabs" id="time-tabs">
+          <button class="tab active" onclick="setTimeFilter('today', this)">Hoy</button>
+          <button class="tab" onclick="setTimeFilter('week', this)">Semana</button>
+          <button class="tab" onclick="setTimeFilter('month', this)">Mes</button>
+          <button class="tab" onclick="setTimeFilter('all', this)">Todas</button>
+        </div>
+      </div>
+      <ul class="session-list" id="session-list"></ul>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'fisio_entreno_menu_v1';
+
+    let state = {
+      activeTab: 'general',
+      goals: {
+        general: { daily: 9, weekly: 44, monthly: 176 },
+        fisio:   { daily: 8, weekly: 40, monthly: 160 },
+        entreno: { daily: 1, weekly: 4,  monthly: 16 }
+      },
+      sessions: [],
+      timeFilter: 'today'
+    };
+
+    function getLocalDateStr(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getStartOfWeek(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      return new Date(d.setDate(diff));
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.goals) {
+            state.goals.general = { ...state.goals.general, ...(parsed.goals.general || {}) };
+            state.goals.fisio = { ...state.goals.fisio, ...(parsed.goals.fisio || {}) };
+            state.goals.entreno = { ...state.goals.entreno, ...(parsed.goals.entreno || {}) };
+          }
+          if (Array.isArray(parsed.sessions)) {
+            state.sessions = parsed.sessions;
+          }
+          if (parsed.activeTab && ['general', 'fisio', 'entreno'].includes(parsed.activeTab)) {
+            state.activeTab = parsed.activeTab;
+          }
+        }
+      } catch (e) {
+        console.error('Error al cargar:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          activeTab: state.activeTab,
+          goals: state.goals,
+          sessions: state.sessions
+        }));
+      } catch (e) {
+        showToast('No se pudo guardar localmente');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['general', 'fisio', 'entreno'].forEach(t => {
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+        document.getElementById(`view-${t}`).classList.toggle('active', t === tab);
+      });
+      saveState();
+      renderHistory();
+    }
+
+    function updateGoal(group, period, value) {
+      const num = Math.max(1, parseInt(value, 10) || 1);
+      state.goals[group][period] = num;
+      saveState();
+      render();
+    }
+
+    function stepGoal(group, period, delta) {
+      updateGoal(group, period, state.goals[group][period] + delta);
+    }
+
+    function autoGeneralGoals() {
+      state.goals.general.daily = state.goals.fisio.daily + state.goals.entreno.daily;
+      state.goals.general.weekly = state.goals.fisio.weekly + state.goals.entreno.weekly;
+      state.goals.general.monthly = state.goals.fisio.monthly + state.goals.entreno.monthly;
+      saveState();
+      render();
+      showToast('Meta general igualada a Fisio + Entreno');
+    }
+
+    function quickAdd(category) {
+      const now = new Date();
+      state.sessions.unshift({
+        id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+        category,
+        date: getLocalDateStr(now),
+        time: now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+        type: category === 'fisio' ? 'Sesión Rápida Fisio' : 'Entreno Rápido',
+        note: ''
+      });
+      saveState();
+      render();
+      showToast(category === 'fisio' ? '+1 sesión de fisioterapia hoy' : '+1 entrenamiento hoy');
+    }
+
+    function quickSub(category) {
+      const todayStr = getLocalDateStr(new Date());
+      const idx = state.sessions.findIndex(s => s.category === category && s.date === todayStr);
+      if (idx === -1) {
+        showToast(category === 'fisio' ? 'Sin sesiones de fisio hoy para restar' : 'Sin entrenos hoy para restar');
+        return;
+      }
+      state.sessions.splice(idx, 1);
+      saveState();
+      render();
+      showToast(category === 'fisio' ? '−1 sesión de fisio restada hoy' : '−1 entreno restado hoy');
+    }
+
+    function addCategorySession(category, e) {
+      e.preventDefault();
+      const type = document.getElementById(`${category}-type`).value;
+      const date = document.getElementById(`${category}-date`).value || getLocalDateStr();
+      const note = document.getElementById(`${category}-note`).value.trim();
+      const now = new Date();
+
+      state.sessions.unshift({
+        id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+        category,
+        date,
+        time: now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+        type,
+        note
+      });
+
+      document.getElementById(`${category}-note`).value = '';
+      saveState();
+      render();
+      showToast(category === 'fisio' ? 'Sesión de fisioterapia registrada' : 'Entrenamiento registrado');
+    }
+
+    function deleteSession(id) {
+      state.sessions = state.sessions.filter(s => s.id !== id);
+      saveState();
+      render();
+      showToast('Registro eliminado');
+    }
+
+    function setTimeFilter(time, btn) {
+      state.timeFilter = time;
+      document.querySelectorAll('#time-tabs .tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderHistory();
+    }
+
+    function getAllCounts() {
+      const now = new Date();
+      const todayStr = getLocalDateStr(now);
+      const startOfWeek = getStartOfWeek(now);
+      const endOfWeek = new Date(startOfWeek);
+      endOfWeek.setDate(startOfWeek.getDate() + 6);
+      const y = now.getFullYear();
+      const m = now.getMonth();
+
+      const c = {
+        fisio:   { daily: 0, weekly: 0, monthly: 0 },
+        entreno: { daily: 0, weekly: 0, monthly: 0 },
+        general: { daily: 0, weekly: 0, monthly: 0 }
+      };
+
+      state.sessions.forEach(s => {
+        const cat = s.category === 'entreno' ? 'entreno' : 'fisio';
+        const d = parseLocalDate(s.date);
+        if (s.date === todayStr) c[cat].daily++;
+        if (d >= startOfWeek && d <= endOfWeek) c[cat].weekly++;
+        if (d.getFullYear() === y && d.getMonth() === m) c[cat].monthly++;
+      });
+
+      ['daily', 'weekly', 'monthly'].forEach(p => {
+        c.general[p] = c.fisio[p] + c.entreno[p];
+      });
+
+      return c;
+    }
+
+    function renderGroup(group, countsByGroup, allCounts) {
+      const prefix = group === 'general' ? 'gen' : group;
+      ['daily', 'weekly', 'monthly'].forEach(period => {
+        const count = countsByGroup[period];
+        const goal = state.goals[group][period];
+        const pct = Math.min(100, Math.round((count / goal) * 100));
+        const complete = count >= goal;
+
+        document.getElementById(`count-${prefix}-${period}`).textContent = count;
+        document.getElementById(`goal-label-${prefix}-${period}`).textContent = goal;
+        document.getElementById(`input-${group}-${period}`).value = goal;
+        document.getElementById(`range-${group}-${period}`).value = Math.min(
+          Number(document.getElementById(`range-${group}-${period}`).max),
+          goal
+        );
+
+        const badge = document.getElementById(`badge-${prefix}-${period}`);
+        badge.textContent = `${pct}%`;
+        badge.classList.toggle('complete', complete);
+
+        const bar = document.getElementById(`bar-${prefix}-${period}`);
+        bar.style.width = `${pct}%`;
+        bar.classList.toggle('complete', complete);
+
+        if (group === 'general') {
+          document.getElementById(`breakdown-gen-${period}`).textContent =
+            `Fisio: ${allCounts.fisio[period]} · Entreno: ${allCounts.entreno[period]}`;
+        }
+      });
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('session-list');
+      const now = new Date();
+      const todayStr = getLocalDateStr(now);
+      const startOfWeek = getStartOfWeek(now);
+      const endOfWeek = new Date(startOfWeek);
+      endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+      const filtered = state.sessions.filter(s => {
+        if (state.activeTab === 'fisio' && s.category !== 'fisio') return false;
+        if (state.activeTab === 'entreno' && s.category !== 'entreno') return false;
+        if (state.timeFilter === 'all') return true;
+        if (state.timeFilter === 'today') return s.date === todayStr;
+        const d = parseLocalDate(s.date);
+        if (state.timeFilter === 'week') return d >= startOfWeek && d <= endOfWeek;
+        if (state.timeFilter === 'month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<li class="empty-state">No hay registros en este apartado y periodo.</li>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(s => {
+        const isFisio = s.category !== 'entreno';
+        const tagClass = isFisio ? 'tag-fisio' : 'tag-entreno';
+        const tagText = isFisio ? 'Fisioterapia' : 'Entrenamiento';
+        return `
+          <li class="session-item">
+            <div>
+              <span class="tag-category ${tagClass}">${tagText}</span>
+              <strong>${escapeHtml(s.type)} ${s.note ? '— ' + escapeHtml(s.note) : ''}</strong>
+              <span class="session-meta">${s.date} · ${s.time || ''}</span>
+            </div>
+            <button class="btn-delete" onclick="deleteSession('${s.id}')">Eliminar</button>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function exportSummary() {
+      const c = getAllCounts();
+      const text = [
+        `📋 Resumen FisioEntreno (${getLocalDateStr()})`,
+        `• Hoy Total: ${c.general.daily} / ${state.goals.general.daily} (Fisio: ${c.fisio.daily} | Entreno: ${c.entreno.daily})`,
+        `• Semana Total: ${c.general.weekly} / ${state.goals.general.weekly} (Fisio: ${c.fisio.weekly} | Entreno: ${c.entreno.weekly})`,
+        `• Mes Total: ${c.general.monthly} / ${state.goals.general.monthly} (Fisio: ${c.fisio.monthly} | Entreno: ${c.entreno.monthly})`
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Resumen copiado al portapapeles'))
+          .catch(() => alert(text));
+      } else {
+        alert(text);
+      }
+    }
+
+    function render() {
+      const allCounts = getAllCounts();
+      renderGroup('general', allCounts.general, allCounts);
+      renderGroup('fisio', allCounts.fisio, allCounts);
+      renderGroup('entreno', allCounts.entreno, allCounts);
+
+      document.getElementById('nav-count-general').textContent = allCounts.general.daily;
+      document.getElementById('nav-count-fisio').textContent = allCounts.fisio.daily;
+      document.getElementById('nav-count-entreno').textContent = allCounts.entreno.daily;
+
+      document.getElementById('sub-fisio').disabled = allCounts.fisio.daily === 0;
+      document.getElementById('sub-entreno').disabled = allCounts.entreno.daily === 0;
+
+      renderHistory();
+    }
+
+    loadState();
+    const todayStr = getLocalDateStr();
+    document.getElementById('fisio-date').value = todayStr;
+    document.getElementById('entreno-date').value = todayStr;
+    document.getElementById('current-date-label').textContent = new Date().toLocaleDateString('es-ES', {
+      weekday: 'long', day: 'numeric', month: 'long'
+    });
+    switchTab(state.activeTab);
+    render();
+  </script>
+</body>
+</html>
